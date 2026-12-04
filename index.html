@@ -145,7 +145,6 @@
 
 
     footer { padding: 27px 0 45px; display: flex; justify-content: space-between; gap: 20px; font-size: 12px; font-weight: 900; }
-    .secret { border: 0; background: transparent; cursor: pointer; text-decoration: underline; font-weight: 900; }
     .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 140px); z-index: 10; background: var(--ink); color: var(--acid); padding: 12px 17px; border: 2px solid var(--acid); border-radius: 999px; font-weight: 900; transition: transform .25s ease; }
     .toast.show { transform: translate(-50%, 0); }
 
@@ -269,7 +268,7 @@
 
   </main>
 
-  <footer class="wrap"><span>© 2026 WZT / 本站由本人不定期维护，更新频率约等于薛定谔的更新；你刷新一下，可能就有了。</span><button class="secret" id="secretBtn">别点，点了会变得更抽象</button></footer>
+  <footer class="wrap"><span>© 2026 WZT / 本站由本人不定期维护。</span></footer>
   <div class="toast" id="toast" role="status"></div>
 
   <script>
@@ -287,11 +286,6 @@
         try { await navigator.clipboard.writeText(value); showToast(`已复制：${value}。接下来就看你敢不敢发了。`); }
         catch { showToast(`剪贴板罢工了，手动抄一下：${value}`); }
       });
-    });
-    document.querySelector('#secretBtn').addEventListener('click', () => {
-      document.body.style.setProperty('--pink', '#7cff78');
-      document.body.style.setProperty('--acid', '#ff9b4a');
-      showToast('隐藏状态已开启：人已老实，系统仍在抽象。');
     });
   </script>
 </body>
