@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>抛投模拟器 · WZT/kako108</title>
+<link rel="canonical" href="https://wzthandsome.cn/cast/">
+<meta name="theme-color" content="#17151d">
+<meta property="og:title" content="抛投模拟器 · WZT/kako108">
+<meta property="og:description" content="微物路亚网页小游戏：三竿定胜负，按住蓄力、松手抛投，落点越贴近鱼影越容易中鱼。空军也记成绩。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wzthandsome.cn/cast/">
+<style>
+  :root{
+    --ink:#17151d; --paper:#f4efd8; --acid:#d7ff3f; --pink:#ff6bcb;
+    --purple:#8c5bff; --orange:#ff9b4a; --muted:#6c6a63;
+    --shadow:7px 7px 0 var(--ink); --radius:24px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--paper);
+    font-family:"Trebuchet MS","Microsoft YaHei",system-ui,sans-serif;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;
+    background-image:radial-gradient(var(--ink) .7px,transparent .7px);
+    background-size:8px 8px;mix-blend-mode:multiply;z-index:5}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit}
+  .wrap{width:min(1000px,calc(100% - 32px));margin:0 auto}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px 0 10px;font-weight:900;letter-spacing:.04em}
+  .stamp{display:inline-flex;align-items:center;gap:9px}
+  .stamp-dot{width:13px;height:13px;border:2px solid var(--ink);background:var(--orange);transform:rotate(45deg)}
+  .topbar nav{display:flex;gap:16px;font-size:13px;text-transform:uppercase}
+  .topbar nav a{border-bottom:2px solid transparent}
+  .topbar nav a:hover{border-color:var(--ink)}
+
+  .hero{padding:36px 0 20px}
+  .kicker{font-size:12px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;margin:0 0 12px}
+  h1{font-size:clamp(48px,10vw,104px);line-height:.84;letter-spacing:-.08em;margin:0}
+  h1 .hl{display:inline-block;background:var(--pink);padding:0 14px 9px 8px;transform:rotate(-2deg);box-shadow:8px 8px 0 var(--purple)}
+  .lead{max-width:620px;font-size:15px;line-height:1.8;margin:24px 0 0;color:#3c3a34}
+
+  .stage{position:relative;width:100%;margin:20px auto 42px;border-radius:18px}
+  canvas{display:block;width:100%;height:auto;border:3px solid var(--ink);border-radius:18px;
+    box-shadow:10px 10px 0 var(--ink);background:#dcefff;touch-action:none;cursor:pointer}
+
+  .hud{position:absolute;left:14px;right:14px;display:flex;gap:8px;pointer-events:none;flex-wrap:wrap}
+  .hud-top{top:12px}
+  .hud-bottom{bottom:12px;display:block}
+  .pill{display:inline-flex;align-items:center;gap:5px;background:var(--paper);border:3px solid var(--ink);
+    border-radius:999px;padding:5px 12px;font-size:12px;font-weight:900;box-shadow:3px 3px 0 var(--ink)}
+  .pill b{font-size:15px}
+  .pill-btn{pointer-events:auto;cursor:pointer;margin-left:auto;background:var(--acid);padding:5px 10px}
+  .pill-best{background:#fff}
+  .power{height:18px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;
+    box-shadow:3px 3px 0 var(--ink);margin-bottom:8px;width:min(100%,420px)}
+  .power i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--acid),var(--orange) 60%,var(--pink));transition:width .04s linear}
+  .power.danger{animation:pulse .28s infinite alternate}
+  @keyframes pulse{to{box-shadow:0 0 0 4px rgba(255,107,203,.55)}}
+  .hud-row{display:flex;justify-content:space-between;gap:10px;font-size:11px;font-weight:900;
+    text-shadow:0 1px 0 rgba(255,255,255,.9)}
+  #range{font-variant-numeric:tabular-nums}
+
+  .fishTag{position:absolute;transform:translate(-50%,-130%);background:var(--ink);color:var(--acid);
+    border:2px solid var(--ink);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:900;
+    white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+  .fishTag.on{opacity:1}
+
+  .toast{position:absolute;left:50%;top:16%;transform:translate(-50%,-12px) scale(.94);
+    background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);
+    padding:12px 18px;text-align:center;max-width:min(86%,420px);opacity:0;pointer-events:none;
+    transition:opacity .18s,transform .18s}
+  .toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+  .toast[hidden]{display:none}
+  .toast b{display:block;font-size:22px;line-height:1.1;letter-spacing:-.03em}
+  .toast p{margin:5px 0 0;font-size:12px;line-height:1.5}
+  .toast span{display:block;margin-top:5px;font-size:10px;font-weight:900;opacity:.62;letter-spacing:.04em}
+  .toast.acid{background:var(--acid)}
+  .toast.pink{background:var(--pink)}
+  .toast.orange{background:var(--orange)}
+  .toast.gray{background:#e6e2d5}
+
+  .overlay{position:absolute;inset:0;display:grid;place-items:center;padding:18px;
+    background:rgba(244,239,216,.95);border-radius:18px;z-index:4}
+  .overlay[hidden]{display:none}
+  .ov-card{text-align:center;max-width:430px}
+  .ov-k{font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;margin:0 0 8px;opacity:.7}
+  .ov-card h2{margin:0;font-size:clamp(28px,5vw,42px);line-height:.95;letter-spacing:-.05em}
+  .ov-card p{font-size:13px;line-height:1.7;margin:12px 0 0;color:#3c3a34}
+  .ov-card .btn{margin-top:18px}
+  .ov-fine{font-size:11px !important;opacity:.62}
+  .over-score{font-size:clamp(56px,12vw,88px);font-weight:1000;line-height:.9;letter-spacing:-.06em;margin:6px 0 0}
+  .over-list{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0 0}
+  .over-list span{font-size:11px;font-weight:900;border:2px solid var(--ink);border-radius:999px;padding:4px 10px;background:#fff}
+  .ov-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:12px 18px;border-radius:999px;
+    font-weight:900;cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .btn:hover{transform:translate(2px,2px) rotate(-1deg);box-shadow:2px 2px 0 var(--ink)}
+  .btn.primary{background:var(--acid)}
+  .btn.secondary{background:transparent}
+
+  footer{padding:6px 0 46px;display:flex;justify-content:space-between;gap:16px;font-size:12px;font-weight:900;flex-wrap:wrap}
+  footer a{border-bottom:2px solid var(--ink)}
+
+  @media (max-width:520px){
+    .wrap{width:min(100% - 20px,1000px)}
+    .topbar nav{gap:9px;font-size:10px}
+    .hud{left:8px;right:8px}
+    .pill{padding:4px 9px;font-size:10px}
+    .pill b{font-size:12px}
+    .hud-top{top:8px}
+    .hud-bottom{bottom:8px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .pill,.btn{transition:none}
+  }
+</style>
+</head>
+<body>
+<header class="wrap topbar">
+  <a class="stamp" href="../"><span class="stamp-dot"></span> WZT/kako108</a>
+  <nav aria-label="页面导航">
+    <a href="../">首页</a><a href="../lure/">路亚</a><a href="../catch/">鱼获</a><a href="../air/">空军指数</a><a href="../#contact">联系</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="kicker">微物路亚 · 网页小游戏 · 无鱼伤</p>
+    <h1><span class="hl">抛投模拟器</span></h1>
+    <p class="lead">三竿定胜负。看准鱼影的距离，按住蓄力、松手抛投——落点越贴近，越容易中鱼。抛太近挂草，抛太远挂树，空军也算一种完赛。</p>
+  </section>
+
+  <section class="stage" id="stage">
+    <canvas id="cv" width="920" height="520" aria-label="抛投模拟器画面"></canvas>
+
+    <div class="hud hud-top">
+      <span class="pill">第 <b id="castNo">1</b> / 3 竿</span>
+      <span class="pill">总分 <b id="score">0</b></span>
+      <span class="pill pill-best">最佳 <b id="best">0</b></span>
+      <button class="pill pill-btn" id="muteBtn" type="button" aria-label="开关声音">🔊</button>
+    </div>
+
+    <div class="fishTag" id="fishTag">鱼影 · --</div>
+
+    <div class="toast" id="toast" hidden>
+      <b id="toastTitle"></b>
+      <p id="toastText"></p>
+      <span id="toastMeta"></span>
+    </div>
+
+    <div class="hud hud-bottom">
+      <div class="power" id="powerBar"><i id="powerFill"></i></div>
+      <div class="hud-row">
+        <span id="hint">按住蓄力，松手抛投</span>
+        <span id="range"></span>
+      </div>
+    </div>
+
+    <div class="overlay" id="startScreen">
+      <div class="ov-card">
+        <p class="ov-k">微物路亚 · 网页小游戏</p>
+        <h2>三竿定胜负</h2>
+        <p>按住蓄力，松手抛投。落点离鱼影越近越容易中鱼。<br>力度越大抛得越远，但抛过头会挂树。</p>
+        <button class="btn primary" id="startBtn" type="button">开始抛投 →</button>
+        <p class="ov-fine">最佳战绩 <b id="best2">0</b> 分 · 键盘空格也可以</p>
+      </div>
+    </div>
+
+    <div class="overlay" id="overScreen" hidden>
+      <div class="ov-card">
+        <p class="ov-k">本局结束</p>
+        <h2 id="overRank">--</h2>
+        <div class="over-score" id="overScore">0</div>
+        <p id="overLine"></p>
+        <div class="over-list" id="overList"></div>
+        <div class="ov-actions">
+          <button class="btn primary" id="againBtn" type="button">再来一局</button>
+          <button class="btn secondary" id="shareBtn" type="button">下载战绩</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 WZT/kako108 · 抛投模拟器</span>
+    <span><a href="../air/">看看今天空军指数 →</a></span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv');
+  var ctx = cv.getContext('2d');
+
+  // ---- 画布 / 场景几何（窄屏重排）----
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  var W = 920, H = 520;
+  var X0 = 178;                 // 0 米的 x
+  var PPM = 39;                 // 每米像素
+  var SURFACE = 300;            // 水平线
+  var CAST_MIN = 1;
+  var CAST_MAX = 16;
+  var TOL = 1.25;               // 中鱼容差（米）
+  var INK = '#17151d';
+
+  function layout() {
+    var cssW = (cv.parentNode && cv.parentNode.clientWidth) || 920;
+    var narrow = cssW < 560;
+    W = narrow ? 560 : 920;
+    H = 520;
+    X0 = narrow ? 132 : 178;
+    PPM = narrow ? 25.1 : 39;
+    cv.width = Math.round(W * DPR);
+    cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  layout();
+
+  function sx(x) { return x * W / 920; }
+  function posOf(m) { return { x: X0 + m * PPM, y: 412 - (m / 16) * 38 }; }
+  function castDist(power) { return CAST_MIN + (power / 100) * (CAST_MAX - CAST_MIN); }
+
+  // ---- 状态 ----
+  var G = {
+    phase: 'ready',     // ready | charging | flying | result | over
+    power: 0,
+    overT: 0,
+    castIndex: 1,
+    score: 0,
+    castDist: 0,
+    fishDist: 8,
+    lureT: 0,
+    lureFrom: { x: 186, y: 246 },
+    resultAt: 0,
+    particles: [],
+    ripples: [],
+    jumps: [],
+    caught: [],
+    muted: false,
+    best: 0
+  };
+
+  try { G.best = parseInt(localStorage.getItem('wzt_cast_best') || '0', 10) || 0; } catch (e) {}
+  $('best').textContent = G.best;
+  $('best2').textContent = G.best;
+
+  // ---- 声音 ----
+  var ac = null;
+  function audio() {
+    if (G.muted) return null;
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      return ac;
+    } catch (e) { return null; }
+  }
+  function tone(freq, dur, type, vol, slideTo, delay) {
+    var a = audio(); if (!a) return;
+    var t0 = a.currentTime + (delay || 0);
+    var o = a.createOscillator();
+    var g = a.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.06, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function sndWhoosh() { tone(700, 0.2, 'sawtooth', 0.035, 1600); }
+  function sndSplash() { tone(140, 0.22, 'triangle', 0.09, 55); }
+  function sndDing() { tone(880, 0.09, 'square', 0.045); tone(1320, 0.14, 'square', 0.04, null, 0.08); }
+  function sndSnap() { tone(220, 0.12, 'square', 0.06, 90); }
+
+  // ---- 流程 ----
+  function newFish() {
+    G.fishDist = 3.5 + Math.random() * 10;
+    G.power = 0; G.overT = 0;
+    G.castDist = 0;
+    G.phase = 'ready';
+    var p = posOf(G.fishDist);
+    var ft = $('fishTag');
+    ft.textContent = '鱼影 · ' + G.fishDist.toFixed(1) + ' m';
+    ft.style.left = (p.x / W * 100) + '%';
+    ft.style.top = (p.y / H * 100) + '%';
+    ft.classList.add('on');
+    $('hint').textContent = '按住蓄力，松手抛投';
+    $('range').textContent = '';
+    syncHud();
+  }
+
+  function startGame() {
+    G.castIndex = 1;
+    G.score = 0;
+    G.caught = [];
+    G.particles = []; G.ripples = []; G.jumps = [];
+    $('startScreen').hidden = true;
+    $('overScreen').hidden = true;
+    hideToast();
+    newFish();
+  }
+
+  function syncHud() {
+    $('castNo').textContent = G.castIndex;
+    $('score').textContent = G.score;
+    $('powerFill').style.width = G.power.toFixed(1) + '%';
+    var bar = $('powerBar');
+    if (G.power >= 99.5 && G.phase === 'charging') bar.classList.add('danger');
+    else bar.classList.remove('danger');
+    if (G.phase === 'charging') {
+      $('range').textContent = '预计落点 ' + castDist(G.power).toFixed(1) + ' m';
+    }
+  }
+
+  function beginCharge() {
+    if (G.phase !== 'ready') return;
+    G.phase = 'charging';
+    G.power = 0;
+    G.overT = 0;
+    $('hint').textContent = '蓄力中……松手抛投';
+    audio();
+  }
+
+  function release() {
+    if (G.phase !== 'charging') return;
+    G.castDist = castDist(G.power);
+    G.lureFrom = rodTip();
+    G.lureT = 0;
+    G.phase = 'flying';
+    sndWhoosh();
+    $('hint').textContent = '飞行中……';
+    $('range').textContent = '';
+    syncHud();
+  }
+
+  function snapLine() {
+    G.phase = 'result';
+    G.resultAt = performance.now();
+    sndSnap();
+    showToast('pink', '断线了', '力度拉满还舍不得放，线替你先放了。', '这一竿记 0 分');
+    $('fishTag').classList.remove('on');
+  }
+
+  function land() {
+    var p = posOf(G.castDist);
+    splash(p.x, p.y);
+    sndSplash();
+
+    var d = G.castDist;
+    var f = G.fishDist;
+    var err = Math.abs(d - f);
+    var res;
+
+    if (d >= 15.1) {
+      res = { tone: 'gray', title: '挂对岸树', text: '这竿比鱼还积极，饵直接挂树上了。', pts: 0, meta: '' };
+    } else if (d <= 1.4) {
+      res = { tone: 'gray', title: '挂草', text: '落点太近，草没咬钩，但草表示很疼。', pts: 0, meta: '' };
+    } else if (err <= TOL) {
+      var pool = f < 6.5 ? ['白条', '马口'] : (f < 11 ? ['马口', '溪哥'] : ['溪哥', '太阳鱼']);
+      var species = pool[Math.floor(Math.random() * pool.length)];
+      var size = (7 + Math.random() * 9).toFixed(1);
+      var pts = 100 + Math.round((1 - err / TOL) * 100);
+      res = {
+        tone: 'acid', title: '中鱼！',
+        text: species + ' · ' + size + 'cm，这一竿有你的功劳。',
+        pts: pts,
+        meta: '落点 ' + d.toFixed(1) + 'm / 鱼影 ' + f.toFixed(1) + 'm · +' + pts,
+        species: species
+      };
+      G.caught.push({ species: species, size: size });
+      sndDing();
+      var q = posOf(f);
+      G.jumps.push({ x: q.x, y: q.y, t0: performance.now(), species: species });
+      splash(q.x, q.y, 18);
+    } else if (err <= 2.3) {
+      res = { tone: 'orange', title: '有口没中', text: '鱼跟过来看了一眼，说这饵不像晚饭。', pts: 15, meta: '离鱼影差 ' + err.toFixed(1) + 'm' };
+    } else {
+      res = { tone: 'gray', title: '空军', text: '这一竿惊动了水面，也惊动了鱼的午睡。', pts: 0, meta: '离鱼影差 ' + err.toFixed(1) + 'm' };
+    }
+
+    G.score += res.pts;
+    G.phase = 'result';
+    G.resultAt = performance.now();
+    $('fishTag').classList.remove('on');
+    $('hint').textContent = '';
+    showToast(res.tone, res.title, res.text, res.meta);
+    syncHud();
+  }
+
+  function advance() {
+    hideToast();
+    if (G.castIndex >= 3) { gameOver(); return; }
+    G.castIndex++;
+    newFish();
+  }
+
+  function gameOver() {
+    G.phase = 'over';
+    $('fishTag').classList.remove('on');
+    var rank;
+    var n = G.caught.length;
+    if (n === 0) rank = { name: '空军预备役', line: '三竿全空。但你至少让鱼开了眼，这不算完全没收获。' };
+    else if (n === 1) rank = { name: '河边气氛组', line: '中了一条，剩下的交给下次。' };
+    else if (n === 2) rank = G.score >= 420
+      ? { name: '微物熟手', line: '两中一空，手感在线。' }
+      : { name: '微物学徒', line: '有鱼，但还不够狠。' };
+    else rank = G.score >= 520
+      ? { name: '溪流杀神', line: '三竿全中，鱼今天算是认识你了。' }
+      : { name: '手感在线', line: '三中三，稳。' };
+
+    if (G.score > G.best) {
+      G.best = G.score;
+      try { localStorage.setItem('wzt_cast_best', String(G.best)); } catch (e) {}
+      $('best').textContent = G.best;
+      $('best2').textContent = G.best;
+    }
+
+    $('overRank').textContent = rank.name;
+    $('overScore').textContent = G.score;
+    $('overLine').textContent = rank.line;
+    $('overList').innerHTML = G.caught.length
+      ? G.caught.map(function (c) { return '<span>' + c.species + ' ' + c.size + 'cm</span>'; }).join('')
+      : '<span>这一局：诚实记录</span>';
+    $('overScreen').hidden = false;
+  }
+
+  // ---- 提示条 ----
+  var toastTimer = 0;
+  function showToast(tone, title, text, meta) {
+    var el = $('toast');
+    el.className = 'toast on ' + tone;
+    el.hidden = false;
+    $('toastTitle').textContent = title;
+    $('toastText').textContent = text;
+    $('toastMeta').textContent = meta || '';
+    clearTimeout(toastTimer);
+  }
+  function hideToast() {
+    var el = $('toast');
+    el.classList.remove('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 200);
+  }
+
+  // ---- 粒子 ----
+  function splash(x, y, n) {
+    n = n || 12;
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+      var sp = 40 + Math.random() * 110;
+      G.particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 0, ttl: 0.5 + Math.random() * 0.4,
+        r: 1.5 + Math.random() * 2.5
+      });
+    }
+    G.ripples.push({ x: x, y: y, t: 0, ttl: 1.1 });
+  }
+
+  // ---- 输入 ----
+  function onDown(e) {
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    if (G.phase === 'ready') { beginCharge(); }
+  }
+  function onUp() {
+    if (G.phase === 'charging') release();
+  }
+
+  var stage = $('stage');
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    onDown(e);
+  });
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (G.phase === 'ready') beginCharge();
+      else if (G.phase === 'over' && !$('overScreen').hidden) { /* 留空 */ }
+    }
+  });
+  window.addEventListener('keyup', function (e) {
+    if (e.code === 'Space') { e.preventDefault(); onUp(); }
+  });
+
+  $('muteBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    G.muted = !G.muted;
+    $('muteBtn').textContent = G.muted ? '🔇' : '🔊';
+  });
+  $('startBtn').addEventListener('click', function (e) { e.stopPropagation(); startGame(); });
+  $('againBtn').addEventListener('click', function (e) { e.stopPropagation(); startGame(); });
+  $('shareBtn').addEventListener('click', function (e) { e.stopPropagation(); downloadCard(); });
+
+  // ---- 更新 ----
+  function update(dt, now) {
+    if (G.phase === 'charging') {
+      G.power = Math.min(100, G.power + dt * 66.7);
+      if (G.power >= 100) {
+        G.overT += dt;
+        if (G.overT > 0.9) snapLine();
+      }
+      syncHud();
+    } else if (G.phase === 'flying') {
+      G.lureT += dt / 0.55;
+      if (G.lureT >= 1) { G.lureT = 1; land(); }
+    } else if (G.phase === 'result' && now - G.resultAt > 1650) {
+      advance();
+    }
+
+    for (var i = G.particles.length - 1; i >= 0; i--) {
+      var p = G.particles[i];
+      p.life += dt;
+      p.vy += 320 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.life > p.ttl) G.particles.splice(i, 1);
+    }
+    for (var j = G.ripples.length - 1; j >= 0; j--) {
+      G.ripples[j].t += dt;
+      if (G.ripples[j].t > G.ripples[j].ttl) G.ripples.splice(j, 1);
+    }
+    for (var k = G.jumps.length - 1; k >= 0; k--) {
+      if (now - G.jumps[k].t0 > 900) G.jumps.splice(k, 1);
+    }
+  }
+
+  // ---- 绘制 ----
+  function hill(points, fill) {
+    ctx.beginPath();
+    ctx.moveTo(points[0], points[1]);
+    for (var i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+  }
+
+  function hillPts(flat) {
+    var out = [];
+    for (var i = 0; i < flat.length; i += 2) { out.push(sx(flat[i]), flat[i + 1]); }
+    return out;
+  }
+
+  function cloud(x, y, r) {
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 7);
+    ctx.arc(x + r * 0.9, y + r * 0.16, r * 0.72, 0, 7);
+    ctx.arc(x - r * 0.95, y + r * 0.2, r * 0.6, 0, 7);
+    ctx.fill();
+  }
+
+  function drawFishShape(x, y, s, alpha, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 27, 9, 0, 0, 7);
+    ctx.moveTo(-24, 0);
+    ctx.lineTo(-41, -11);
+    ctx.lineTo(-41, 11);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(23,21,29,' + alpha + ')';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function rodTip() {
+    if (G.phase === 'charging') {
+      var bend = G.power / 100;
+      return { x: X0 + 58 - bend * 30, y: 200 - bend * 22 };
+    }
+    return { x: X0 + 58, y: 200 };
+  }
+
+  function draw(now) {
+    var t = now / 1000;
+
+    // 天空
+    var sky = ctx.createLinearGradient(0, 0, 0, SURFACE);
+    sky.addColorStop(0, '#cfe9ff');
+    sky.addColorStop(1, '#f1fbff');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, SURFACE);
+
+    // 太阳
+    ctx.beginPath();
+    ctx.arc(sx(792), 78, 34, 0, 7);
+    ctx.fillStyle = '#ffd60a';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    cloud(sx(150), 66, 26);
+    cloud(sx(360), 52, 20);
+    cloud(sx(590), 84, 24);
+
+    // 远山
+    hill(hillPts([0, SURFACE, 0, 218, 110, 188, 240, 222, 380, 194, 530, 228, 700, 202, 920, 240, 920, SURFACE]), '#a9d5b0');
+    hill(hillPts([0, SURFACE, 0, 254, 160, 232, 330, 258, 510, 236, 690, 262, 920, 246, 920, SURFACE]), '#8cc59a');
+
+    // 对岸树丛
+    ctx.fillStyle = '#3f7a52';
+    ctx.beginPath();
+    ctx.moveTo(0, SURFACE + 1);
+    ctx.lineTo(0, SURFACE - 8);
+    for (var tx = 6; tx < W + 30; tx += 21) {
+      var th = 7 + ((tx * 37) % 11);
+      ctx.moveTo(tx - th, SURFACE - 8);
+      ctx.arc(tx, SURFACE - 8, th, Math.PI, 0);
+    }
+    ctx.lineTo(W, SURFACE + 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, SURFACE + 1);
+    ctx.lineTo(W, SURFACE + 1);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // 水面
+    var wg = ctx.createLinearGradient(0, SURFACE, 0, H);
+    wg.addColorStop(0, '#8fd3e8');
+    wg.addColorStop(0.55, '#5fb6d6');
+    wg.addColorStop(1, '#3f93bd');
+    ctx.fillStyle = wg;
+    ctx.fillRect(0, SURFACE, W, H - SURFACE);
+
+    // 波纹
+    ctx.strokeStyle = 'rgba(255,255,255,.42)';
+    ctx.lineWidth = 2;
+    for (var i = 0; i < 12; i++) {
+      var y = SURFACE + 26 + i * 15;
+      var off = Math.sin(t * 1.2 + i) * 14;
+      ctx.beginPath();
+      for (var x = -40; x < W + 40; x += 78) {
+        ctx.moveTo(x + off, y);
+        ctx.lineTo(x + off + 34, y);
+      }
+      ctx.stroke();
+    }
+
+    // 距离浮标
+    [4, 8, 12].forEach(function (m) {
+      var p = posOf(m);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, 7);
+      ctx.fillStyle = '#ffd60a';
+      ctx.fill();
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(23,21,29,.55)';
+      ctx.font = '900 11px "Trebuchet MS",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(m + 'm', p.x, p.y - 12);
+    });
+
+    // 鱼影
+    if (G.phase === 'ready' || G.phase === 'charging') {
+      var f = posOf(G.fishDist);
+      var bob = Math.sin(t * 2.2) * 3;
+      var sc = 1 - G.fishDist / 16 * 0.28;
+      ctx.strokeStyle = 'rgba(255,255,255,.55)';
+      ctx.lineWidth = 2;
+      for (var r = 1; r <= 2; r++) {
+        ctx.beginPath();
+        ctx.ellipse(f.x, f.y + 6, 30 * r + Math.sin(t * 2 + r) * 3, 9 * r, 0, 0, 7);
+        ctx.stroke();
+      }
+      drawFishShape(f.x, f.y + bob, sc, 0.42, 0);
+    }
+
+    // 空中飞鱼
+    G.jumps.forEach(function (j) {
+      var k = Math.min(1, (now - j.t0) / 900);
+      var jx = j.x + (k - 0.5) * 40;
+      var jy = j.y - Math.sin(k * Math.PI) * 96 - 20;
+      drawFishShape(jx, jy, 0.9, 0.9, (k - 0.5) * 1.6);
+    });
+
+    // 近岸石头
+    var rs = X0 / 178;
+    ctx.beginPath();
+    ctx.moveTo(0, SURFACE + 2);
+    ctx.lineTo(26 * rs, SURFACE - 14);
+    ctx.lineTo(86 * rs, SURFACE - 20);
+    ctx.lineTo(146 * rs, SURFACE - 8);
+    ctx.lineTo(180 * rs, SURFACE + 8);
+    ctx.lineTo(196 * rs, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fillStyle = '#d9c9a3';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // 岸边草丛
+    ctx.strokeStyle = '#3f7a52';
+    ctx.lineWidth = 3;
+    for (var g = 0; g < 7; g++) {
+      var gx = (16 + g * 9) * rs;
+      ctx.beginPath();
+      ctx.moveTo(gx, SURFACE - 2);
+      ctx.quadraticCurveTo(gx - 6 + g * 2, SURFACE - 22, gx + 3, SURFACE - 34);
+      ctx.stroke();
+    }
+
+    // 钓手
+    drawAngler();
+
+    // 飞行的饵
+    if (G.phase === 'flying') {
+      var tt = G.lureT;
+      var from = G.lureFrom;
+      var to = posOf(G.castDist);
+      var peak = 72 + G.power * 1.05;
+      var lx = from.x + (to.x - from.x) * tt;
+      var ly = from.y + (to.y - from.y) * tt - peak * 4 * tt * (1 - tt);
+      ctx.beginPath();
+      ctx.arc(lx, ly, 5, 0, 7);
+      ctx.fillStyle = '#ff6bcb';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(23,21,29,.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx - 14, ly + 8);
+      ctx.stroke();
+    }
+
+    // 水花
+    G.particles.forEach(function (p) {
+      var a = 1 - p.life / p.ttl;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, 7);
+      ctx.fillStyle = 'rgba(255,255,255,' + (a * 0.9) + ')';
+      ctx.fill();
+    });
+
+    // 涟漪
+    G.ripples.forEach(function (r) {
+      var k = r.t / r.ttl;
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, 8 + k * 52, (8 + k * 52) * 0.32, 0, 0, 7);
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - k)) + ')';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    });
+  }
+
+  function drawAngler() {
+    var cx = X0 - 40, cy = SURFACE - 6;
+    var tip = rodTip();
+    ctx.lineCap = 'round';
+
+    // 腿
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 38);
+    ctx.lineTo(cx - 12, cy + 8);
+    ctx.moveTo(cx, cy - 38);
+    ctx.lineTo(cx + 12, cy + 8);
+    ctx.stroke();
+
+    // 身体
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 11;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 38);
+    ctx.lineTo(cx, cy - 78);
+    ctx.stroke();
+
+    // 头
+    ctx.beginPath();
+    ctx.arc(cx, cy - 92, 13, 0, 7);
+    ctx.fillStyle = '#ffd8b8';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // 帽子
+    ctx.beginPath();
+    ctx.arc(cx, cy - 97, 14, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.lineTo(cx + 22, cy - 95);
+    ctx.lineTo(cx + 10, cy - 92);
+    ctx.closePath();
+    ctx.fillStyle = '#8c5bff';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // 手臂 + 竿
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 72);
+    ctx.lineTo(cx + 26, cy - 56);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#ff9b4a';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(cx + 26, cy - 56);
+    ctx.lineTo(tip.x, tip.y);
+    ctx.stroke();
+
+    // 竿尖
+    ctx.beginPath();
+    ctx.arc(tip.x, tip.y, 3.4, 0, 7);
+    ctx.fillStyle = INK;
+    ctx.fill();
+  }
+
+  var rz;
+  window.addEventListener('resize', function () {
+    clearTimeout(rz);
+    rz = setTimeout(function () {
+      layout();
+      if (G.fishDist) {
+        var p = posOf(G.fishDist);
+        var ft = $('fishTag');
+        ft.style.left = (p.x / W * 100) + '%';
+        ft.style.top = (p.y / H * 100) + '%';
+      }
+    }, 160);
+  });
+
+  // ---- 主循环 ----
+  var last = 0;
+  function loop(ts) {
+    var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0;
+    last = ts;
+    update(dt, ts);
+    draw(ts);
+    requestAnimationFrame(loop);
+  }
+
+  // ---- 战绩卡 ----
+  function downloadCard() {
+    var cw = 720, ch = 960;
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    var g = c.getContext('2d');
+
+    g.fillStyle = '#f4efd8';
+    g.fillRect(0, 0, cw, ch);
+    g.strokeStyle = '#17151d';
+    g.lineWidth = 10;
+    g.strokeRect(18, 18, cw - 36, ch - 36);
+
+    g.fillStyle = '#17151d';
+    g.font = '900 22px "Trebuchet MS","Microsoft YaHei",sans-serif';
+    g.fillText('WZT/kako108 · 抛投模拟器', 52, 84);
+
+    g.fillStyle = '#ff6bcb';
+    g.fillRect(52, 104, 300, 46);
+    g.fillStyle = '#17151d';
+    g.font = '1000 34px "Trebuchet MS","Microsoft YaHei",sans-serif';
+    g.fillText('抛投战绩', 64, 138);
+
+    g.font = '1000 150px "Trebuchet MS",sans-serif';
+    g.fillText(String(G.score), 52, 320);
+
+    g.font = '900 30px "Microsoft YaHei",sans-serif';
+    g.fillText($('overRank').textContent, 56, 384);
+
+    g.font = '400 24px "Microsoft YaHei",sans-serif';
+    var lines = [
+      '中鱼 ' + G.caught.length + ' / 3 竿',
+      G.caught.length ? G.caught.map(function (x) { return x.species + ' ' + x.size + 'cm'; }).join(' · ') : '这一局：诚实记录',
+      '最佳战绩 ' + G.best + ' 分'
+    ];
+    lines.forEach(function (ln, i) { g.fillText(ln, 56, 448 + i * 44); });
+
+    // 中间那句
+    var joke = G.caught.length === 0
+      ? ['今天也没空军。', '（空是空军了，气势还在。）']
+      : (G.caught.length === 3
+        ? ['三竿全中。', '鱼今天算是认识你了。']
+        : ['钓到了。', '比上周进步一点点。']);
+    g.save();
+    g.translate(cw / 2, 668);
+    g.rotate(-3 * Math.PI / 180);
+    g.setLineDash([12, 9]);
+    g.lineWidth = 4;
+    g.strokeStyle = 'rgba(23,21,29,.55)';
+    g.strokeRect(-276, -74, 552, 148);
+    g.setLineDash([]);
+    g.fillStyle = '#17151d';
+    g.textAlign = 'center';
+    g.font = '900 34px "Microsoft YaHei",sans-serif';
+    g.fillText(joke[0], 0, -8);
+    g.font = '400 21px "Microsoft YaHei",sans-serif';
+    g.fillText(joke[1], 0, 40);
+    g.restore();
+
+    g.textAlign = 'left';
+    g.fillStyle = '#17151d';
+    g.fillRect(52, ch - 180, cw - 104, 3);
+    g.font = '900 22px "Trebuchet MS",sans-serif';
+    g.fillText('wzthandsome.cn/cast', 52, ch - 120);
+    g.font = '400 18px "Microsoft YaHei",sans-serif';
+    g.fillText(new Date().toLocaleDateString('zh-CN'), 52, ch - 84);
+
+    c.toBlob(function (blob) {
+      if (!blob) return;
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'wzt-cast-' + G.score + '.png';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+    }, 'image/png');
+  }
+
+  // ---- 启动 ----
+  newFish();
+  G.phase = 'ready';
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
