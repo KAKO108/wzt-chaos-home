@@ -37,7 +37,6 @@
   .kicker{font-size:12px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;margin:0 0 12px}
   h1{font-size:clamp(48px,10vw,104px);line-height:.84;letter-spacing:-.08em;margin:0}
   h1 .hl{display:inline-block;background:var(--pink);padding:0 14px 9px 8px;transform:rotate(-2deg);box-shadow:8px 8px 0 var(--purple)}
-  .lead{max-width:620px;font-size:15px;line-height:1.8;margin:24px 0 0;color:#3c3a34}
 
   .stage{position:relative;width:100%;margin:20px auto 42px;border-radius:18px}
   canvas{display:block;width:100%;height:auto;border:3px solid var(--ink);border-radius:18px;
@@ -127,7 +126,6 @@
   <section class="hero">
     <p class="kicker">微物路亚 · 网页小游戏 · 无鱼伤</p>
     <h1><span class="hl">抛投模拟器</span></h1>
-    <p class="lead">三竿定胜负。看准鱼影的距离，按住蓄力、松手抛投——落点越贴近，越容易中鱼。抛太近挂草，抛太远挂树，空军也算一种完赛。</p>
   </section>
 
   <section class="stage" id="stage">
@@ -175,7 +173,6 @@
         <div class="over-list" id="overList"></div>
         <div class="ov-actions">
           <button class="btn primary" id="againBtn" type="button">再来一局</button>
-          <button class="btn secondary" id="shareBtn" type="button">下载战绩</button>
         </div>
       </div>
     </div>
@@ -497,7 +494,6 @@
   });
   $('startBtn').addEventListener('click', function (e) { e.stopPropagation(); startGame(); });
   $('againBtn').addEventListener('click', function (e) { e.stopPropagation(); startGame(); });
-  $('shareBtn').addEventListener('click', function (e) { e.stopPropagation(); downloadCard(); });
 
   // ---- 更新 ----
   function update(dt, now) {
@@ -855,83 +851,6 @@
     requestAnimationFrame(loop);
   }
 
-  // ---- 战绩卡 ----
-  function downloadCard() {
-    var cw = 720, ch = 960;
-    var c = document.createElement('canvas');
-    c.width = cw; c.height = ch;
-    var g = c.getContext('2d');
-
-    g.fillStyle = '#f4efd8';
-    g.fillRect(0, 0, cw, ch);
-    g.strokeStyle = '#17151d';
-    g.lineWidth = 10;
-    g.strokeRect(18, 18, cw - 36, ch - 36);
-
-    g.fillStyle = '#17151d';
-    g.font = '900 22px "Trebuchet MS","Microsoft YaHei",sans-serif';
-    g.fillText('WZT/kako108 · 抛投模拟器', 52, 84);
-
-    g.fillStyle = '#ff6bcb';
-    g.fillRect(52, 104, 300, 46);
-    g.fillStyle = '#17151d';
-    g.font = '1000 34px "Trebuchet MS","Microsoft YaHei",sans-serif';
-    g.fillText('抛投战绩', 64, 138);
-
-    g.font = '1000 150px "Trebuchet MS",sans-serif';
-    g.fillText(String(G.score), 52, 320);
-
-    g.font = '900 30px "Microsoft YaHei",sans-serif';
-    g.fillText($('overRank').textContent, 56, 384);
-
-    g.font = '400 24px "Microsoft YaHei",sans-serif';
-    var lines = [
-      '中鱼 ' + G.caught.length + ' / 3 竿',
-      G.caught.length ? G.caught.map(function (x) { return x.species + ' ' + x.size + 'cm'; }).join(' · ') : '这一局：诚实记录',
-      '最佳战绩 ' + G.best + ' 分'
-    ];
-    lines.forEach(function (ln, i) { g.fillText(ln, 56, 448 + i * 44); });
-
-    // 中间那句
-    var joke = G.caught.length === 0
-      ? ['今天也没空军。', '（空是空军了，气势还在。）']
-      : (G.caught.length === 3
-        ? ['三竿全中。', '鱼今天算是认识你了。']
-        : ['钓到了。', '比上周进步一点点。']);
-    g.save();
-    g.translate(cw / 2, 668);
-    g.rotate(-3 * Math.PI / 180);
-    g.setLineDash([12, 9]);
-    g.lineWidth = 4;
-    g.strokeStyle = 'rgba(23,21,29,.55)';
-    g.strokeRect(-276, -74, 552, 148);
-    g.setLineDash([]);
-    g.fillStyle = '#17151d';
-    g.textAlign = 'center';
-    g.font = '900 34px "Microsoft YaHei",sans-serif';
-    g.fillText(joke[0], 0, -8);
-    g.font = '400 21px "Microsoft YaHei",sans-serif';
-    g.fillText(joke[1], 0, 40);
-    g.restore();
-
-    g.textAlign = 'left';
-    g.fillStyle = '#17151d';
-    g.fillRect(52, ch - 180, cw - 104, 3);
-    g.font = '900 22px "Trebuchet MS",sans-serif';
-    g.fillText('wzthandsome.cn/cast', 52, ch - 120);
-    g.font = '400 18px "Microsoft YaHei",sans-serif';
-    g.fillText(new Date().toLocaleDateString('zh-CN'), 52, ch - 84);
-
-    c.toBlob(function (blob) {
-      if (!blob) return;
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'wzt-cast-' + G.score + '.png';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
-    }, 'image/png');
-  }
 
   // ---- 启动 ----
   newFish();
