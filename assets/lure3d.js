@@ -13,7 +13,7 @@ if (stage && cv) {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 60);
-    camera.position.set(0, 0.2, 4.5);
+    camera.position.set(0, 0.16, 3.85);
 
     scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e1c6, 1.5));
     const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(2.6, 3.2, 3.4); scene.add(key);

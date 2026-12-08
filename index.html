@@ -81,15 +81,10 @@
     .hub-links .btn:nth-child(2) { background: var(--acid); }
     .hub-links .btn:nth-child(3) { background: var(--orange); }
     .hub-links .btn:nth-child(4) { background: var(--purple); color: var(--paper); }
-    .lure-stage { position: relative; height: 290px; border: 3px solid var(--ink); border-radius: 18px;
-      background: radial-gradient(circle at 50% 32%, #fff 0%, #f7f3e2 72%, #ece5cc 100%);
-      box-shadow: 8px 8px 0 var(--ink); overflow: hidden; cursor: grab;
+    .lure-stage { position: relative; height: 290px; cursor: grab;
       touch-action: pan-y; user-select: none; -webkit-user-select: none; }
     .lure-stage:active { cursor: grabbing; }
     .lure-stage canvas { display: block; width: 100%; height: 100%; }
-    .lure-tag { position: absolute; top: 9px; left: 12px; z-index: 2; font-size: 11px; font-weight: 900;
-      letter-spacing: .14em; background: var(--acid); border: 2px solid var(--ink); padding: 2px 7px;
-      transform: rotate(-5deg); pointer-events: none; }
 
     .portrait-card { position: relative; transform: rotate(3deg); }
     .portrait-frame { background: var(--purple); padding: 16px; border: 3px solid var(--ink); box-shadow: var(--shadow); border-radius: var(--radius); }
@@ -236,7 +231,6 @@
             </div>
           </div>
           <div class="lure-stage" id="lureStage" role="img" aria-label="一个缓缓旋转的 3D 微物路亚假饵">
-            <span class="lure-tag">3D</span>
             <canvas id="lureCv"></canvas>
           </div>
         </div>
