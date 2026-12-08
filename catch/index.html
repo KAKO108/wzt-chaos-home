@@ -6,9 +6,7 @@
 <title>鱼获墙 · WZT/kako108</title>
 <link rel="canonical" href="https://wzthandsome.cn/catch/">
 <meta name="theme-color" content="#111111">
-<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
+<link rel="preload" as="image" href="../assets/catch/weekend-1.webp" type="image/webp" fetchpriority="high">
 <meta property="og:title" content="鱼获墙 · WZT/kako108">
 <meta property="og:description" content="只记自己钓的。马口、白条、太阳鱼已记录，剩下 4 种继续钓。照片在场，空军不记。">
 <meta property="og:type" content="website">
@@ -76,7 +74,13 @@
   .shots-head span{font-size:10px;font-weight:900;letter-spacing:.1em;color:var(--muted)}
   .shot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   .shot{margin:0;border:3px solid var(--ink);background:#fff;box-shadow:5px 5px 0 var(--ink)}
-  .shot img{display:block;width:100%;height:230px;object-fit:cover;object-position:center 42%;border-bottom:2px solid var(--ink)}
+  .shot picture{display:block}
+  .shot img{display:block;width:100%;height:230px;object-fit:cover;object-position:center 42%;border-bottom:2px solid var(--ink);
+    background:#efe9d4 linear-gradient(100deg,#efe9d4 25%,#f7f2e2 37%,#efe9d4 63%) 0 0/400% 100%;
+    animation:shotShimmer 1.4s linear infinite;opacity:0;transition:opacity .45s ease}
+  .shot img.done{opacity:1;animation:none;background:#efe9d4}
+  @keyframes shotShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+  @media (prefers-reduced-motion: reduce){.shot img{animation:none}}
   .shot figcaption{padding:8px 9px;font-size:11px;font-weight:900;line-height:1.45}
   .foot{display:flex;justify-content:space-between;gap:16px;border-top:var(--line);padding-top:16px;font-size:11px;font-weight:900;color:#4b4a44}
   .foot a{text-decoration:none;border-bottom:2px solid var(--ink)}
@@ -113,12 +117,12 @@
     <section class="shots" aria-label="现场照片">
       <div class="shots-head"><h2>现场照片</h2><span>6 张 · 手机直出</span></div>
       <div class="shot-grid">
-        <figure class="shot"><img src="../assets/catch/weekend-1.jpg" alt="降温后的第一个周末下午①" loading="lazy"><figcaption>降温后的第一个周末下午①</figcaption></figure>
-        <figure class="shot"><img src="../assets/catch/weekend-2.jpg" alt="降温后的第一个周末下午②" loading="lazy"><figcaption>降温后的第一个周末下午②</figcaption></figure>
-        <figure class="shot"><img src="../assets/catch/baitiao-1.jpg" alt="白条" loading="lazy"><figcaption>白条 / 马口 / 鳑鲏：一下午的混获</figcaption></figure>
-        <figure class="shot"><img src="../assets/catch/taiyangyu-1.jpg" alt="太阳鱼" loading="lazy"><figcaption>太阳鱼：发色了</figcaption></figure>
-        <figure class="shot"><img src="../assets/catch/makou-2.jpg" alt="马口" loading="lazy"><figcaption>马口：塑料袋也挡不住黄尾巴</figcaption></figure>
-        <figure class="shot"><img src="../assets/catch/makou-1.jpg" alt="马口" loading="lazy"><figcaption>马口：我的第一条路亚鱼</figcaption></figure>
+        <figure class="shot"><picture><source srcset="../assets/catch/weekend-1.webp" type="image/webp"><img src="../assets/catch/weekend-1.jpg" alt="降温后的第一个周末下午①" width="780" height="585" decoding="async" loading="eager" fetchpriority="high"></picture><figcaption>降温后的第一个周末下午①</figcaption></figure>
+        <figure class="shot"><picture><source srcset="../assets/catch/weekend-2.webp" type="image/webp"><img src="../assets/catch/weekend-2.jpg" alt="降温后的第一个周末下午②" width="780" height="585" decoding="async" loading="lazy"></picture><figcaption>降温后的第一个周末下午②</figcaption></figure>
+        <figure class="shot"><picture><source srcset="../assets/catch/baitiao-1.webp" type="image/webp"><img src="../assets/catch/baitiao-1.jpg" alt="白条" width="780" height="585" decoding="async" loading="lazy"></picture><figcaption>白条 / 马口 / 鳑鲏：一下午的混获</figcaption></figure>
+        <figure class="shot"><picture><source srcset="../assets/catch/taiyangyu-1.webp" type="image/webp"><img src="../assets/catch/taiyangyu-1.jpg" alt="太阳鱼" width="780" height="585" decoding="async" loading="lazy"></picture><figcaption>太阳鱼：发色了</figcaption></figure>
+        <figure class="shot"><picture><source srcset="../assets/catch/makou-2.webp" type="image/webp"><img src="../assets/catch/makou-2.jpg" alt="马口" width="780" height="585" decoding="async" loading="lazy"></picture><figcaption>马口：塑料袋也挡不住黄尾巴</figcaption></figure>
+        <figure class="shot"><picture><source srcset="../assets/catch/makou-1.webp" type="image/webp"><img src="../assets/catch/makou-1.jpg" alt="马口" width="780" height="585" decoding="async" loading="lazy"></picture><figcaption>马口：我的第一条路亚鱼</figcaption></figure>
       </div>
     </section>
 
@@ -127,6 +131,14 @@
       <a href="../">← 回首页</a>
     </footer>
   </main>
+
+  <script>
+    document.querySelectorAll('.shot img').forEach(function (img) {
+      if (img.complete && img.naturalWidth) { img.classList.add('done'); return; }
+      img.addEventListener('load', function () { img.classList.add('done'); });
+      img.addEventListener('error', function () { img.style.opacity = 1; });
+    });
+  </script>
 
 </body>
 </html>
